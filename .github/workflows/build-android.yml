@@ -1,3 +1,4 @@
+
 name: Build MR Structural Studio APK
 
 on:
@@ -31,6 +32,23 @@ jobs:
           test -n "$ARCHIVE"
           unzip -q "$ARCHIVE" -d /tmp/mr-source
           cp -a /tmp/mr-source/MR_Structural_Studio_Phase1/. .
+
+      - name: Fix Capacitor config
+        run: |
+          cat > capacitor.config.ts <<'EOF'
+          import type { CapacitorConfig } from '@capacitor/cli';
+
+          const config: CapacitorConfig = {
+            appId: 'com.mrengineering.structuralstudio',
+            appName: 'MR Structural Studio',
+            webDir: 'out',
+            android: {
+              allowMixedContent: false,
+            },
+          };
+
+          export default config;
+          EOF
 
       - name: Install dependencies
         run: npm install
